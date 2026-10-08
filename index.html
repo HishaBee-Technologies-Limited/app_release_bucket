@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  APK download page, served by GitHub Pages from the public app_release_bucket repo.
+  Email links point here (?tag=v2.0.123&file=Shop_123.apk) instead of at the APK itself:
+  Gmail/WhatsApp open links in an in-app browser that receives the APK but never finishes
+  the download, so this page hands the download to the real Chrome app via an intent:// URL.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Download Your App – HishaBee</title>
+<style>
+  :root { --bg: #f0f4fa; --card: #fff; --text: #333; --muted: #666; --brand: #185ADB; --cta: #FFCB37; --cta-text: #1a1200; --box: #f0f6ff; --border: #c5d9f7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #10141c; --card: #1a2030; --text: #e6e9ef; --muted: #a0a8b8; --brand: #7aa6ff; --box: #222b3d; --border: #34415c; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Arial, sans-serif; padding: 24px 16px; }
+  .card { max-width: 480px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 28px 24px; box-shadow: 0 4px 16px rgba(24,90,219,0.12); text-align: center; }
+  h1 { font-size: 22px; margin-bottom: 8px; }
+  .file { font-size: 13px; color: var(--muted); margin-bottom: 24px; word-break: break-all; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: 700; text-decoration: none; margin-bottom: 12px; }
+  .btn-primary { background: var(--cta); color: var(--cta-text); }
+  .btn-secondary { border: 1px solid var(--border); color: var(--brand); }
+  .help { background: var(--box); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.6; text-align: left; margin-top: 12px; }
+  .help strong { color: var(--brand); }
+  .error { color: #c0392b; }
+  .hidden { display: none; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+  footer a { color: var(--brand); text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div id="ok" class="hidden">
+    <h1>Your App is Ready</h1>
+    <p class="file" id="file"></p>
+    <a class="btn btn-primary" id="chrome-btn" href="#">⬇ Download in Chrome</a>
+    <a class="btn btn-secondary" id="direct-btn" href="#">Direct download</a>
+    <div class="help">
+      <strong>Download stuck at 100%?</strong><br>
+      Tap the <strong>⋮</strong> menu at the top right, choose <strong>Open in Chrome</strong>,
+      then tap <strong>Download in Chrome</strong> again.<br><br>
+      When Android asks, allow installing apps from this source.
+    </div>
+  </div>
+  <div id="bad" class="hidden">
+    <h1 class="error">Invalid download link</h1>
+    <p class="file">Please use the link from your email, or contact support.</p>
+  </div>
+</main>
+<footer>Need help? <a href="mailto:support@hishabee.io">support@hishabee.io</a></footer>
+<script>
+  (function () {
+    var REPO_PATH = "github.com/HishaBee-Technologies-Limited/app_release_bucket/releases/download/";
+    var params = new URLSearchParams(location.search);
+    var tag = params.get("tag") || "";
+    var file = params.get("file") || "";
+
+    // Only build links into our own release bucket; never redirect to an arbitrary URL.
+    if (!/^v[0-9.]+$/.test(tag) || !/^[A-Za-z0-9_.-]+\.apk$/.test(file)) {
+      document.getElementById("bad").classList.remove("hidden");
+      return;
+    }
+
+    var path = REPO_PATH + tag + "/" + file;
+    var direct = "https://" + path;
+    var isAndroid = /Android/i.test(navigator.userAgent);
+
+    // intent:// makes the in-app browser launch the full Chrome app, where the APK
+    // download completes; without Chrome installed it falls back to the direct link.
+    var chrome = "intent://" + path +
+      "#Intent;scheme=https;package=com.android.chrome;" +
+      "S.browser_fallback_url=" + encodeURIComponent(direct) + ";end";
+
+    document.getElementById("file").textContent = file;
+    document.getElementById("chrome-btn").href = isAndroid ? chrome : direct;
+    document.getElementById("direct-btn").href = direct;
+    if (!isAndroid) document.getElementById("chrome-btn").textContent = "⬇ Download";
+    document.getElementById("ok").classList.remove("hidden");
+  })();
+</script>
+</body>
+</html>
